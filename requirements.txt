@@ -1,0 +1,33 @@
+fastapi
+uvicorn[standard]
+websockets
+python-multipart
+pymongo
+motor
+python-dotenv
+deepgram-sdk
+google-generativeai
+elevenlabs==0.2.27
+python-dateutil
+pydantic
+aiohttp
+asyncio-mqtt
+
+# Testing
+pytest
+pytest-asyncio
+pytest-mock
+httpx
+
+# Development
+black
+flake8
+isort
+
+# Monitoring and Logging
+structlog
+python-json-logger
+
+# Security
+python-jose[cryptography]
+passlib[bcrypt]

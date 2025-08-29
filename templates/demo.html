@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocTalk AI - Voice Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #28a745;
+        }
+
+        .chat-container {
+            height: 500px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .messages {
+            height: 100%;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            display: flex;
+            flex-direction: column;
+            max-width: 80%;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        .ai-message {
+            align-self: flex-start;
+            align-items: flex-start;
+        }
+
+        .message-content {
+            padding: 15px 20px;
+            border-radius: 18px;
+            font-size: 1rem;
+            line-height: 1.5;
+            word-wrap: break-word;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-message .message-content {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .ai-message .message-content {
+            background: linear-gradient(135deg, #28a745, #1e7e34);
+            color: white;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: #6c757d;
+            margin-top: 5px;
+            padding: 0 5px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            padding: 30px;
+            background: white;
+        }
+
+        .mic-button {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(220, 53, 69, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mic-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 35px rgba(220, 53, 69, 0.4);
+        }
+
+        .mic-button:active {
+            transform: scale(0.95);
+        }
+
+        .mic-button.recording {
+            background: linear-gradient(135deg, #28a745, #1e7e34);
+            animation: pulse 2s infinite;
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 25px rgba(40, 167, 69, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+            }
+        }
+
+        .control-button {
+            padding: 12px 24px;
+            border: 2px solid #6c757d;
+            background: white;
+            color: #6c757d;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-button:hover {
+            background: #6c757d;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #6c757d;
+            transition: all 0.3s ease;
+        }
+
+        .status-panel.connected .status-indicator {
+            background: #28a745;
+            animation: blink 2s infinite;
+        }
+
+        .status-panel.recording .status-indicator {
+            background: #dc3545;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .info-panel {
+            background: white;
+            padding: 30px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .info-panel h3 {
+            color: #333;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #e9ecef;
+        }
+
+        .info-card h4 {
+            color: #495057;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-card ul {
+            list-style: none;
+            color: #6c757d;
+        }
+
+        .info-card li {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+            line-height: 1.4;
+        }
+
+        .info-card li:before {
+            content: "•";
+            color: #007bff;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                border-radius: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .header p {
+                font-size: 1rem;
+            }
+            
+            .chat-container {
+                height: 400px;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+            
+            .mic-button {
+                width: 80px;
+                height: 80px;
+                font-size: 2rem;
+            }
+            
+            .controls {
+                padding: 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🩺 DocTalk AI</h1>
+            <p>Real-Time GP Booking Voice Assistant</p>
+            <div class="status-badge">
+                <div class="status-dot"></div>
+                <span>Powered by Gemini AI</span>
+            </div>
+        </div>
+
+        <div class="chat-container">
+            <div class="messages" id="messages">
+                <div class="message ai-message">
+                    <div class="message-content">
+                        Hello! I'm DocTalk AI, your intelligent GP booking assistant. I can help you book, reschedule, or cancel appointments with natural voice conversation. Click the microphone to start speaking!
+                    </div>
+                    <div class="message-time" id="initialTime"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="mic-button" id="micButton" onclick="toggleRecording()">
+                🎤
+            </button>
+            <button class="control-button" onclick="clearChat()">
+                🗑️ Clear Chat
+            </button>
+            <button class="control-button" onclick="downloadTranscript()">
+                📄 Download
+            </button>
+        </div>
+
+        <div class="status-panel" id="statusPanel">
+            <div class="status-indicator"></div>
+            <span id="statusText">Ready to listen</span>
+        </div>
+
+        <div class="info-panel">
+            <h3>💡 How to Use DocTalk AI</h3>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h4>🎯 Getting Started</h4>
+                    <ul>
+                        <li>Click the red microphone button</li>
+                        <li>Wait for the "Connected" status</li>
+                        <li>Speak clearly into your microphone</li>
+                        <li>Listen to AI responses</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h4>📅 Booking Examples</h4>
+                    <ul>
+                        <li>"I want to see Dr. Smith tomorrow at 10 AM"</li>
+                        <li>"Book me with Dr. Johnson next Friday"</li>
+                        <li>"Schedule an appointment for this afternoon"</li>
+                        <li>"I need to see a doctor urgently"</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h4>🔄 Other Actions</h4>
+                    <ul>
+                        <li>"Cancel my appointment with Dr. Brown"</li>
+                        <li>"Reschedule my Tuesday appointment"</li>
+                        <li>"Do I have any appointments this week?"</li>
+                        <li>"What doctors are available tomorrow?"</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isRecording = false;
+        let websocket = null;
+        let mediaRecorder = null;
+        let audioStream = null;
+        let conversationHistory = [];
+
+        // Initialize timestamp for first message
+        document.getElementById('initialTime').textContent = new Date().toLocaleTimeString();
+
+        function addMessage(text, isUser = false) {
+            const messagesContainer = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'ai-message'}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = text;
+            
+            const timeDiv = document.createElement('div');
+            timeDiv.className = 'message-time';
+            timeDiv.textContent = new Date().toLocaleTimeString();
+            
+            messageDiv.appendChild(contentDiv);
+            messageDiv.appendChild(timeDiv);
+            messagesContainer.appendChild(messageDiv);
+            
+            // Store in conversation history
+            conversationHistory.push({
+                text: text,
+                isUser: isUser,
+                timestamp: new Date().toISOString()
+            });
+            
+            // Scroll to bottom
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function updateStatus(text, className = '') {
+            const statusPanel = document.getElementById('statusPanel');
+            const statusText = document.getElementById('statusText');
+            statusText.textContent = text;
+            statusPanel.className = `status-panel ${className}`;
+        }
+
+        function showError(message) {
+            const messagesContainer = document.getElementById('messages');
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.textContent = `Error: ${message}`;
+            messagesContainer.appendChild(errorDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        async function toggleRecording() {
+            if (!isRecording) {
+                await startRecording();
+            } else {
+                stopRecording();
+            }
+        }
+
+        async function startRecording() {
+            try {
+                // Request microphone access with high quality settings
+                audioStream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        sampleRate: 16000,
+                        channelCount: 1,
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    }
+                });
+
+                // Connect to WebSocket
+                const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                const wsUrl = `${wsProtocol}//${window.location.host}/ws/voice`;
+                websocket = new WebSocket(wsUrl);
+
+                websocket.onopen = () => {
+                    updateStatus('Connected - Listening...', 'connected');
+                    console.log('WebSocket connected');
+                };
+
+                websocket.onmessage = (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        if (data.type === 'transcript') {
+                            addMessage(data.text, true);
+                        } else if (data.type === 'response') {
+                            addMessage(data.text, false);
+                            if (data.audio) {
+                                // Play audio response
+                                try {
+                                    const audio = new Audio(`data:audio/mpeg;base64,${data.audio}`);
+                                    audio.play().catch(console.error);
+                                } catch (audioError) {
+                                    console.error('Audio playback error:', audioError);
+                                }
+                            }
+                        }
+                    } catch (parseError) {
+                        console.error('Message parsing error:', parseError);
+                    }
+                };
+
+                websocket.onerror = (error) => {
+                    console.error('WebSocket error:', error);
+                    updateStatus('Connection error', 'error');
+                    showError('Connection failed. Please check your internet connection.');
+                };
+
+                websocket.onclose = () => {
+                    updateStatus('Disconnected');
+                    setRecordingState(false);
+                    console.log('WebSocket disconnected');
+                };
+
+                // Start recording with MediaRecorder
+                const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') 
+                    ? 'audio/webm;codecs=opus' 
+                    : 'audio/webm';
+                
+                mediaRecorder = new MediaRecorder(audioStream, {
+                    mimeType: mimeType
+                });
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (websocket && websocket.readyState === WebSocket.OPEN && event.data.size > 0) {
+                        websocket.send(event.data);
+                    }
+                };
+
+                mediaRecorder.onerror = (error) => {
+                    console.error('MediaRecorder error:', error);
+                    showError('Microphone recording failed');
+                };
+
+                mediaRecorder.start(250); // Send data every 250ms
+                setRecordingState(true);
+
+            } catch (error) {
+                console.error('Error starting recording:', error);
+                updateStatus('Microphone access denied', 'error');
+                showError('Microphone access denied. Please allow microphone permissions and try again.');
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+            
+            if (audioStream) {
+                audioStream.getTracks().forEach(track => track.stop());
+            }
+            
+            if (websocket && websocket.readyState === WebSocket.OPEN) {
+                websocket.close();
+            }
+
+            setRecordingState(false);
+            updateStatus('Ready to listen');
+        }
+
+        function setRecordingState(recording) {
+            isRecording = recording;
+            const micButton = document.getElementById('micButton');
+            
+            if (recording) {
+                micButton.classList.add('recording');
+                micButton.innerHTML = '⏹️';
+                updateStatus('Recording...', 'recording');
+            } else {
+                micButton.classList.remove('recording');
+                micButton.innerHTML = '🎤';
+            }
+        }
+
+        function clearChat() {
+            const messagesContainer = document.getElementById('messages');
+            messagesContainer.innerHTML = `
+                <div class="message ai-message">
+                    <div class="message-content">
+                        Hello! I'm DocTalk AI, your intelligent GP booking assistant. I can help you book, reschedule, or cancel appointments with natural voice conversation. Click the microphone to start speaking!
+                    </div>
+                    <div class="message-time">${new Date().toLocaleTimeString()}</div>
+                </div>
+            `;
+            conversationHistory = [];
+        }
+
+        function downloadTranscript() {
+            if (conversationHistory.length === 0) {
+                alert('No conversation to download.');
+                return;
+            }
+
+            let transcript = 'DocTalk AI Conversation Transcript\n';
+            transcript += '=====================================\n\n';
+            
+            conversationHistory.forEach(msg => {
+                const role = msg.isUser ? 'Patient' : 'DocTalk AI';
+                const time = new Date(msg.timestamp).toLocaleString();
+                transcript += `[${time}] ${role}: ${msg.text}\n\n`;
+            });
+            
+            const blob = new Blob([transcript], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `doctalk_conversation_${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Handle page visibility changes to manage recording
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && isRecording) {
+                console.log('Page hidden, stopping recording');
+                stopRecording();
+            }
+        });
+
+        // Handle beforeunload to clean up resources
+        window.addEventListener('beforeunload', () => {
+            if (isRecording) {
+                stopRecording();
+            }
+        });
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', (event) => {
+            if (event.key === ' ' && event.target === document.body) {
+                event.preventDefault();
+                toggleRecording();
+            } else if (event.key === 'Escape' && isRecording) {
+                stopRecording();
+            }
+        });
+
+        // Show initial instructions
+        console.log('DocTalk AI Voice Assistant loaded successfully!');
+        console.log('Keyboard shortcuts:');
+        console.log('  - Spacebar: Toggle recording');
+        console.log('  - Escape: Stop recording');
+    </script>
+</body>
+</html>
